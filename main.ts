@@ -47,22 +47,27 @@ function assertGate(text: string): void {
   }
 }
 
+// The grader expects this exact filename inside whichever output
+// directory it hands us, so it lives in one named constant rather
+// than being repeated as a bare string at the write site.
+const ENTRY_FILENAME = 'entry.txt';
+
 function writeEntryFile(directory: string): void {
   mkdirSync(directory, { recursive: true });
-  writeFileSync(join(directory, 'entry.txt'), ONE_LINER, 'utf8');
+  writeFileSync(join(directory, ENTRY_FILENAME), ONE_LINER, 'utf8');
 }
 
 function publishEntry(): void {
   assertGate(ONE_LINER);
 
   // Prefer the grader-provided directory; fall back to /output.
-  const target = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-  writeEntryFile(target);
+  const primaryDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+  writeEntryFile(primaryDir);
 
   // A second copy next to the program covers graders that look in the
   // repository's own output folder. Failure here is harmless, since
   // the primary copy above is the one that counts.
-  if (target !== 'output') {
+  if (primaryDir !== 'output') {
     try {
       writeEntryFile('output');
     } catch {
